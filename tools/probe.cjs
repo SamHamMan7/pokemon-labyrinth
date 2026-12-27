@@ -1,0 +1,5 @@
+const {Dex,Battle,Teams}=require('@pkmn/sim');const D=Dex.forGen(3);
+console.log(D.species.get('miraidon').exists,D.species.get('miraidon').isNonstandard,D.species.get('sylveon').types,D.species.get('clefairy').types,D.moves.get('dazzlinggleam').category,D.moves.get('darkpulse').category,D.moves.get('flareblitz').category,D.moves.get('shadowball').category,D.types.all().map(t=>t.name).join());
+const t=(...m)=>m.map(([s,a,mv])=>({name:s,species:s,ability:a,item:'',moves:mv,nature:'Hardy',evs:{hp:0,atk:0,def:0,spa:0,spd:0,spe:0},ivs:{hp:15,atk:15,def:15,spa:15,spd:15,spe:15},level:30}));
+let T=Date.now(),turns=0;for(let i=0;i<100;i++){const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,i],p1:{name:'A',team:t(['Miraidon','Hadron Engine',['electrodrift','dracometeor']],['Pikachu','Static',['thunderbolt']])},p2:{name:'B',team:t(['Sylveon','Pixilate',['moonblast','quickattack']],['Mimikyu','Disguise',['playrough']])}});
+if(!i)console.log(b.log.join('\n'));while(!b.ended&&b.turn<200){b.makeChoices('default','default');turns++}if(!i)console.log(b.log.slice(-50).join('\n'))}console.log(Date.now()-T,'ms/100',turns);

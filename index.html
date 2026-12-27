@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pokémon Overfit</title>
+<meta name="claude:search" content="Pokémon Overfit is a free fan-made Pokémon roguelike in the style of the third-generation Game Boy Advance games. Walk pixel-art routes, towns, caves and gyms with a D-pad and A and B buttons, catch any Pokémon, solve gym and ruin puzzles, and beat the Elite Four in turn-based single battles against trainers run by a small neural network that learns your habits.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#2b2350"><meta name="description" content="A fan-made third-generation style Pokémon roguelike. Every trainer shares one AI, and it learns you.">
+<style>
+:root{--shell:#4b3f8c;--hi:#6d60b8;--lo:#2b2350;--key:#221b42;--ink:#cfc8f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:var(--lo);overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:600 13px/1.2 system-ui,sans-serif;color:var(--ink)}
+#gba{position:fixed;inset:0;display:grid;grid-template:auto 1fr/100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(var(--hi),var(--shell) 30%,var(--lo))}
+#lens{background:#14101f;display:flex;justify-content:center;align-items:center;padding:10px;border-radius:0 0 18px 18px;min-height:0}
+canvas{display:block;background:#000;width:240px;height:160px}
+#pad{position:relative;min-height:0;touch-action:none}
+#pad button{position:absolute;border:0;color:var(--ink);background:var(--key);font:inherit;touch-action:none;padding:0;box-shadow:0 3px 0 #0006,inset 0 1px 0 #fff2}
+#pad button.on,#pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+#dpad{position:absolute;left:18px;top:50%;width:min(46vw,190px);height:min(46vw,190px);max-height:86%;aspect-ratio:1;transform:translateY(-54%)}
+#dpad i{position:absolute;background:var(--key);border-radius:9px;box-shadow:0 3px 0 #0006,inset 0 1px 0 #fff2}#dpad i:nth-child(1){left:33%;right:33%;top:0;bottom:0}#dpad i:nth-child(2){top:33%;bottom:33%;left:0;right:0}#dpad i:nth-child(3){left:36%;right:36%;top:36%;bottom:36%;box-shadow:none;border-radius:50%;background:#2d2456}
+#dpad b{position:absolute;width:0;height:0;border:8px solid transparent;opacity:.5}#dpad b.on{opacity:1}#dU{left:calc(50% - 8px);top:3%;border-bottom-color:var(--ink)!important}#dD{left:calc(50% - 8px);bottom:3%;border-top-color:var(--ink)!important}#dL{top:calc(50% - 8px);left:3%;border-right-color:var(--ink)!important}#dR{top:calc(50% - 8px);right:3%;border-left-color:var(--ink)!important}
+#A,#B{width:min(19vw,78px);aspect-ratio:1;border-radius:50%;font-size:24px!important}#A{right:16px;top:calc(50% - min(23vw,94px))}#B{right:calc(16px + min(21vw,88px));top:calc(50% - min(7vw,30px))}
+#START,#SELECT,#FAST{width:62px;height:26px;border-radius:13px;font-size:11px!important;bottom:14px}#SELECT{left:calc(50% - 100px)}#START{left:calc(50% - 31px)}#FAST{left:calc(50% + 38px)}#FAST.lock{background:#c8506e;color:#fff}
+#wait{position:absolute;color:#fff;text-align:center;padding:0 16px}
+@media (orientation:landscape) and (max-height:560px){#gba{display:block}#lens{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:none;border-radius:0;padding:4px}#pad{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#dpad{left:10px;width:min(21vw,150px);height:min(21vw,150px)}#A,#B{width:min(9vw,64px)}#A{right:12px;top:32%}#B{right:calc(24px + min(9vw,64px) * .55);top:58%}#START,#SELECT,#FAST{width:56px;bottom:6px}#SELECT{left:12px}#START{left:74px}#FAST{left:auto;right:12px}}
+@media (hover:hover) and (pointer:fine){#pad{opacity:.9}#dpad{left:calc(50% - 280px);width:150px;height:150px;top:44%}#A{right:calc(50% - 300px)}#B{right:calc(50% - 212px)}#hint{display:block!important}#START,#SELECT,#FAST{bottom:40px}}
+#hint{display:none;position:absolute;bottom:10px;left:0;right:0;text-align:center;font-weight:500;opacity:.8}
+</style></head>
+<body><div id="gba"><div id="lens"><canvas id="c" width="240" height="160" role="img" aria-label="Game screen"></canvas><p id="wait" role="status">Loading…</p></div>
+<div id="pad"><div id="hint">Arrow keys to walk · Z = A · X = B (run) · Enter = Start · Space = fast</div><div id="dpad" aria-label="Direction pad"><i></i><i></i><i></i><b id="dU"></b><b id="dD"></b><b id="dL"></b><b id="dR"></b></div><button id="B" aria-label="B">B</button><button id="A" aria-label="A">A</button><button id="SELECT">SELECT</button><button id="START">START</button><button id="FAST" aria-pressed="false">FAST</button></div></div>
+<!--DATA--><script type="module" src="src/main.js"></script></body></html>

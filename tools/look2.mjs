@@ -1,0 +1,2 @@
+import { boot, snap, save } from './look.mjs'; import * as g from '../src/gba.js'; import { World } from '../src/world.js'; import { G } from '../src/core.js'; boot(); G.frame = 20; const L = process.argv[3].split(',');
+for (const s of L) { const [map, x, y] = s.split(':'), m = g.A.maps[map]; const objs = m.ob.map(o => ({ gfx: g.A.gfx[o[0]], x: o[1], y: o[2], d: 0 })).filter(o => o.gfx); const w = new World({ map, x: +x || m.w >> 1, y: +y || m.h >> 1, objs }); w.title = m.nm; w.name = 60; w.draw(); snap(); } save(process.argv[2], 4);

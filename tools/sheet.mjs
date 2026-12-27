@@ -1,0 +1,4 @@
+// node tools/sheet.mjs OUT SCALE file...   puts pictures side by side for looking at
+import { readPng, writePng, rgb } from './png.mjs'; const [, , out, sc, ...fs_] = process.argv, S = +sc, W = 1200; let x = 0, y = 0, rh = 0; const put = [];
+for (const f of fs_) { const p = readPng(f); if (x + p.w * S > W) { x = 0; y += rh + 6; rh = 0; } put.push([p, x, y]); console.log(f.split('/').slice(-2).join('/'), p.w + 'x' + p.h, 'at', x, y, 'colours', p.pal?.length ?? 'ct' + p.ct + ' bd' + p.bd); x += p.w * S + 8; rh = Math.max(rh, p.h * S); }
+const H = y + rh, o = new Uint32Array(W * H).fill(0xff806040); for (const [p, X, Y] of put) for (let j = 0; j < p.h * S; j++) for (let i = 0; i < p.w * S; i++) { const v = p.px[(j / S | 0) * p.w + (i / S | 0)]; if (X + i < W) o[(Y + j) * W + X + i] = p.pal ? rgb(p.pal[v] || [255, 0, 255]) : rgb([v * 16, v * 16, v * 16]); } writePng(out, W, H, o);

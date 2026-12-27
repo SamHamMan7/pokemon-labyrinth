@@ -1,0 +1,18 @@
+// Reads maps, tilesets and character tables out of the pokeemerald-expansion source tree next door.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { readPng, readPal } from './png.mjs'; import { setBehaviours, MB } from '../src/grid.js';
+export const E = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../emerald-roguelike/'), txt = f => fs.readFileSync(E + f, 'utf8'), u16 = f => { const b = fs.readFileSync(E + f); return new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~1))); };
+const mb = {}; { let i = 0; for (const m of txt('include/constants/metatile_behaviors.h').match(/enum\s*\{([\s\S]*?)\};/)[1].replace(/\/\/.*|\/\*.*?\*\//g, '').split(',').map(s => s.trim()).filter(Boolean)) mb[m] = i++; } setBehaviours(mb); export const behaviours = mb;
+export const layouts = {}; for (const l of JSON.parse(txt('data/layouts/layouts.json')).layouts) if (l.id) layouts[l.id] = l;
+export const maps = {}; for (const d of fs.readdirSync(E + 'data/maps')) { const f = `data/maps/${d}/map.json`; if (fs.existsSync(E + f)) { const m = JSON.parse(txt(f)); m.dir = d; for (const k of ['warp_events', 'object_events', 'bg_events', 'coord_events', 'connections']) m[k] ||= []; maps[m.id] = m; } }
+for (const m of Object.values(maps)) if (m.shared_events_map) { const s = Object.values(maps).find(x => x.dir === m.shared_events_map || x.name === m.shared_events_map); if (s) for (const k of ['warp_events', 'object_events', 'bg_events', 'coord_events']) m[k] = s[k]; }
+const headers = txt('src/data/tilesets/headers.h'), gfx = txt('src/data/tilesets/graphics.h'), mts = txt('src/data/tilesets/metatiles.h'), cache = {};
+export function tileset(name) { if (cache[name]) return cache[name]; const h = headers.match(new RegExp(`struct Tileset ${name} =\\s*\\{([\\s\\S]*?)\\};`))[1], f = k => h.match(new RegExp(`\\.${k} = (\\w+)`))[1];
+  const grab = (src, sym) => src.match(new RegExp(`\\b${sym}\\[\\] = INC\\w+\\("([^"]+)"`))?.[1], block = gfx.match(new RegExp(`\\b${f('palettes')}\\[\\]\\[16\\] =\\s*\\{([\\s\\S]*?)\\};`))?.[1] || '';
+  const mt = grab(mts, f('metatiles')), atl = mts.match(new RegExp(`\\b${f('metatileAttributes')}\\[\\] = INCBIN_U(16|32)\\("([^"]+)"`)); if (!mt || !atl) throw Error('no metatiles ' + name); const dir = mt.replace(/metatiles\.bin$/, ''); let tiles = grab(gfx, f('tiles')) || dir + 'tiles.png'; if (!fs.existsSync(E + tiles)) tiles = dir + 'tiles.png';
+  let pal = [...block.matchAll(/"([^"]+\/\d+)\.(?:gba)?pal"/g)].map(x => x[1] + '.pal'); if (pal.length < 13) pal = Array.from({ length: 16 }, (_, i) => dir + 'palettes/' + String(i).padStart(2, '0') + '.pal');
+  const raw = u16(atl[2]), meta = u16(mt), frlg = raw.length * 4 >= meta.length, n = meta.length >> 3;
+  const attr = new Uint16Array(n); for (let i = 0; i < n; i++) if (frlg) { const v = (raw[i * 2] | raw[i * 2 + 1] << 16) >>> 0; attr[i] = v & 255 | (v >>> 29 & 3) << 8; } else attr[i] = raw[i] & 255 | (raw[i] >> 12 & 3) << 8;
+  return cache[name] = { name, frlg, png: readPng(E + tiles), pals: pal.map(p => fs.existsSync(E + p) ? readPal(E + p) : null), meta, attr, anim: h.match(/callback = (\w+)/)?.[1] }; }
+export const isF = l => (l.layout_version || '').includes('frlg');
+export function grid(m) { const l = layouts[m.layout], cells = u16(l.blockdata_filepath), a = tileset(l.primary_tileset), b = tileset(l.secondary_tileset), P = a.frlg ? 640 : 512, beh = new Uint8Array(1024).fill(0); a.attr.forEach((v, i) => i < P && (beh[i] = v & 255)); b.attr.forEach((v, i) => P + i < 1024 && (beh[P + i] = v & 255)); return { w: l.width, h: l.height, cells, beh, l, P }; }
+export { MB };
