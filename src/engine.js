@@ -8,4 +8,6 @@ export function engine(bytes) { let w, mem; const td = new TextDecoder(), te = n
   const mod = new WebAssembly.Module(bytes), im = {}; for (const i of WebAssembly.Module.imports(mod)) { const k = Object.keys(FN).sort((a, b) => b.length - a.length).find(k => i.name.includes('_' + k)); (im[i.module] ||= {})[i.name] = k ? FN[k] : () => { throw Error('missing ' + i.name); }; }
   w = new WebAssembly.Instance(mod, im).exports; w.__wbindgen_start?.(); const take = r => { try { return str(r[0], r[1]); } finally { w.__wbindgen_free(r[0], r[1], 1); } }; return { canon: (k, n) => take(w.canon(...put(k), ...put(n))), search: (s, ms, it) => JSON.parse(take(w.search(...put(s), ms, it))) }; }
 // Both sides of the labyrinth, started when first needed
-export const pair = bytes => { let a, b; return flip => flip ? b ||= engine(invert(bytes)) : a ||= engine(bytes); };
+export const pair = bytes => { let a, b; const get = flip => flip ? b ||= engine(invert(bytes)) : a ||= engine(bytes); get.odd = 0;
+  // A rare position makes the engine give up. That copy is then broken, so it is thrown away and a fresh one starts; the caller gets null.
+  get.search = (flip, s, ms, n) => { try { return get(flip).search(s, ms, n); } catch (e) { if (flip) b = null; else a = null; get.odd++; get.last = [String(e), s, flip]; return null; } }; return get; };

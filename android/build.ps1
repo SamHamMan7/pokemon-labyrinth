@@ -1,4 +1,4 @@
-# Builds dist/pokemon-overfit.apk from dist/index.html. No Gradle. Everything it writes goes to a new folder under pokemon-gen3/android/out.
+# Builds dist/pokemon-labyrinth.apk from dist/index.html. No Gradle. Everything it writes goes to a new folder under pokemon-gen3/android/out.
 param([string]$JavaHome = $env:JAVA_HOME, [int]$VersionCode = 2, [string]$VersionName = '2.0.0')
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')); $sdk = Join-Path $root '../.tools/android-sdk'; $bt = Join-Path $sdk 'build-tools/android-15'; $jar = Join-Path $sdk 'platforms/android-35/android.jar'
@@ -17,8 +17,8 @@ $z = [IO.Compression.ZipFile]::Open("$out/a.apk", 'Update')
 try { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, "$root/dist/index.html", 'assets/index.html', 'Optimal') | Out-Null; [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, "$dex/classes.dex", 'classes.dex', 'Optimal') | Out-Null } finally { $z.Dispose() }
 Run "$bt/zipalign.exe" @('-f', '-p', '4', "$out/a.apk", "$out/b.apk")
 $ks = Join-Path $PSScriptRoot 'test.keystore' # a test key: fine for your own phone, not for a store
-if (!(Test-Path -LiteralPath $ks)) { Run $keytool @('-genkeypair', '-keystore', $ks, '-storepass', 'android', '-keypass', 'android', '-alias', 'test', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Overfit test build') }
-Run $java @('-jar', "$bt/lib/apksigner.jar", 'sign', '--ks', $ks, '--ks-key-alias', 'test', '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', "$root/dist/pokemon-overfit.apk", "$out/b.apk")
-Run $java @('-jar', "$bt/lib/apksigner.jar", 'verify', "$root/dist/pokemon-overfit.apk"); Run "$bt/zipalign.exe" @('-c', '-p', '4', "$root/dist/pokemon-overfit.apk")
-$perm = & "$bt/aapt.exe" dump permissions "$root/dist/pokemon-overfit.apk"; if ($perm -match 'uses-permission') { throw 'unexpected permission' }
-Write-Host "dist/pokemon-overfit.apk $([math]::Round((Get-Item "$root/dist/pokemon-overfit.apk").Length / 1KB)) KB, no permissions"
+if (!(Test-Path -LiteralPath $ks)) { Run $keytool @('-genkeypair', '-keystore', $ks, '-storepass', 'android', '-keypass', 'android', '-alias', 'test', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Pokemon Labyrinth test build') }
+Run $java @('-jar', "$bt/lib/apksigner.jar", 'sign', '--ks', $ks, '--ks-key-alias', 'test', '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', "$root/dist/pokemon-labyrinth.apk", "$out/b.apk")
+Run $java @('-jar', "$bt/lib/apksigner.jar", 'verify', "$root/dist/pokemon-labyrinth.apk"); Run "$bt/zipalign.exe" @('-c', '-p', '4', "$root/dist/pokemon-labyrinth.apk")
+$perm = & "$bt/aapt.exe" dump permissions "$root/dist/pokemon-labyrinth.apk"; if ($perm -match 'uses-permission') { throw 'unexpected permission' }
+Write-Host "dist/pokemon-labyrinth.apk $([math]::Round((Get-Item "$root/dist/pokemon-labyrinth.apk").Length / 1KB)) KB, no permissions"
